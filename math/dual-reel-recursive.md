@@ -1,5 +1,5 @@
 
-# Mathematical Model: Dual-Reel Set Expected Value and Variance
+# Mathematical Model: Dual-Reel Set (Recursive Re-Triggers)
 
 This document outlines the closed-form formulas for calculating the Expected Value ($EV$ / $RTP$), Variance ($D$), and Overall Bonus Hit Rate ($HR_{fg}$) of a slot game utilizing **two independent reel sets**:
 
@@ -72,7 +72,7 @@ $$E[K_r] = \frac{C_{fs,r}}{N_r}$$
 
 $$E[K_r^2] = \frac{Q_{fs,r}}{N_r}$$
 
-* **Variance ($Var(K_r)$):**
+* **Variance ( $Var(K_r)$ ):**
 
 $$Var(K_r) = E[K_r^2] - E[K_r]^2 = \frac{Q_{fs,r}}{N_r} - \left(\frac{C_{fs,r}}{N_r}\right)^2$$
 
@@ -90,7 +90,7 @@ $$E[K_b] = \frac{C_{fs,b}}{N_b}$$
 
 $$E[K_b^2] = \frac{Q_{fs,b}}{N_b}$$
 
-* **Variance ($Var(K_b)$):**
+* **Variance ( $Var(K_b)$ ):**
 
 $$Var(K_b) = E[K_b^2] - E[K_b]^2 = \frac{Q_{fs,b}}{N_b} - \left(\frac{C_{fs,b}}{N_b}\right)^2$$
 
@@ -116,7 +116,7 @@ The overall expected number of free spins generated per paid spin ($q = E[N_{fg}
 
 $$q = \frac{E[K_r]}{1 - E[K_b]} = \frac{C_{fs,r} \cdot N_b}{N_r \cdot (N_b - C_{fs,b})}$$
 
-### D. Variance of Total Free Spins ($Var(N_{fg})$)
+### D. Variance of Total Free Spins ( $Var(N_{fg})$ )
 
 $$Var(N_{fg}) = \frac{Var(K_r)}{(1 - E[K_b])^2} + \frac{E[K_r] \cdot Var(K_b)}{(1 - E[K_b])^3}$$
 

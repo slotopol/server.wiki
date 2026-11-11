@@ -1,5 +1,5 @@
 
-# Mathematical Model: Slot Machine Reels Expected Value and Variance
+# Mathematical Model: Sole-Reel Set (Recursive Re-Triggers)
 
 This document outlines the closed-form formulas for calculating the Expected Value ($EV$ / $RTP$) and Variance ($D$) of a slot game based on data extracted from a full combinatorial search (brute-force enumeration) of all reel positions.
 
@@ -57,7 +57,7 @@ $$E[K] = \frac{C_{fs}}{N}$$
 
 $$E[K^2] = \frac{Q_{fs}}{N}$$
 
-### Variance of Initial Free Spins ($Var(K)$)
+### Variance of Initial Free Spins ( $Var(K)$ )
 
 $$Var(K) = E[K^2] - (E[K])^2 = \frac{Q_{fs}}{N} - \left(\frac{C_{fs}}{N}\right)^2$$
 
