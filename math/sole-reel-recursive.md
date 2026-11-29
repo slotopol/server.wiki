@@ -1,105 +1,112 @@
 
-# Mathematical Model: Sole-Reel Set (Recursive Re-Triggers)
+# Mathematical Model: Single-Reel Set with Recursive Free Spins and Exact Trigger Covariance
 
-This document outlines the closed-form formulas for calculating the Expected Value ($EV$ / $RTP$) and Variance ($D$) of a slot game based on data extracted from a full combinatorial search (brute-force enumeration) of all reel positions.
+This document defines the exact closed-form equations for calculating the Expected Value ($EV$ / $RTP$) and Total Variance ($DX$) of a slot machine utilizing a **single reel set** and **recursive free spins** with a bonus multiplier $m$.
 
-This model assumes identical rules and symbol payout structures between base paid spins and free bonus spins, recursive re-triggers during free spins, and a global multiplier $m$ applied during bonus rounds.
+The model explicitly accounts for the covariance between the payout of a triggering spin (such as high scatter payouts on 4- or 5-scatter triggers) and the resulting free spin series via the counter $S_{tf}$.
 
 ---
 
-## 1. Combinatorial Scope & Counters
+## 1. Combinatorial Scope & Accumulated Counters
 
 ### Full Search Space
 
-The total number of possible reel combinations across 5 reels with lengths $\{r_1, r_2, r_3, r_4, r_5\}$ is:
+For a 5-reel slot with reel strip lengths $\{r_1, r_2, r_3, r_4, r_5\}$, the total number of reel combinations is:
 
 $$N = r_1 \cdot r_2 \cdot r_3 \cdot r_4 \cdot r_5$$
 
-### Accumulated Counters from Full Search
+### Accumulated Counters from Full Combinatorial Search
 
-* **$S_{tot}$**: Total payout sum across all evaluated lines for all $N$ combinations.
-* **$Q$**: Sum of squared payouts per spin across all $N$ combinations.
-* **$C_{fg}$**: Total count of combinations that trigger a free game series (bonus trigger events).
-* **$C_{fs}$**: Total count of free spins awarded across all trigger events ($\sum L_k$).
-* **$Q_{fs}$**: Sum of squared free spin series lengths across all trigger events ($\sum L_k^2$).
+Let $x_n$ denote the total line and scatter payout on combination $n \in \{1 \dots N\}$, and $k_n \in \{0, L_3, L_4, L_5\}$ denote the initial free spins awarded on combination $n$:
+
+* **$S$**: Total sum of payouts across all $N$ combinations:
+
+$$S = \sum_{n=1}^{N} x_n$$
+
+* **$Q$**: Sum of squared payouts across all $N$ combinations:
+
+$$Q = \sum_{n=1}^{N} x_n^2$$
+
+* **$C_{fg}$**: Total count of combinations triggering a free spin series.
+* **$C_{fs}$**: Total count of initial free spins awarded across all trigger events:
+
+$$C_{fs} = \sum_{n=1}^{N} k_n$$
+
+* **$Q_{fs}$**: Sum of squared initial free spin series lengths across all trigger events:
+
+$$Q_{fs} = \sum_{n=1}^{N} k_n^2$$
+
+* **$S_{tf}$** *(Sum of Trigger Freespins)*: Sum of products of the triggering spin payout and the awarded free spin length across all combinations:
+
+$$S_{tf} = \sum_{n=1}^{N} x_n \cdot k_n$$
 
 ---
 
-## 2. Base Game Statistics (Per Single Paid Spin)
+## 2. Base Spin Statistics (Single Spin)
 
-### Base Expected Value ($EV_{base}$)
+* **Base Spin Expected Value ($\mu$):**
 
-$$EV_{base} = \frac{S_{tot}}{N}$$
+$$\mu = \frac{S}{N}$$
 
-### Base Variance ($D_{base}$)
+* **Base Spin Variance ($D$):**
 
-$$D_{base} = \frac{Q}{N} - (EV_{base})^2$$
+$$D = \frac{Q}{N} - \mu^2$$
 
 ---
 
-## 3. General Free Spins Model & Statistics
+## 3. Recursive Free Spins Parameters
 
-Let $K$ be a discrete random variable representing the initial number of free spins awarded on a single paid spin (where $K = 0$ if no bonus is triggered, and $K = L_k > 0$ when a bonus series of length $L_k$ is awarded).
+Let $K$ be the discrete random variable representing the initial number of free spins awarded on a single spin:
 
-### Bonus Hit Rate ($HR_{fg}$)
-
-The probability of triggering a Free Spins session on any given spin (by scatters or any other game mechanics):
+* **Bonus Hit Rate ($HR_{fg}$):**
 
 $$HR_{fg} = \frac{C_{fg}}{N}$$
 
-### Expectation of Initial Free Spins ($E[K]$)
-
-The expected number of primary free spins awarded directly by 1 paid spin:
+* **Expected Initial Free Spins ($E[K]$):**
 
 $$E[K] = \frac{C_{fs}}{N}$$
 
-### Second Moment of Initial Free Spins ($E[K^2]$)
+* **Second Moment of Initial Free Spins ($E[K^2]$):**
 
 $$E[K^2] = \frac{Q_{fs}}{N}$$
 
-### Variance of Initial Free Spins ( $Var(K)$ )
+* **Variance of Initial Free Spins ( $\text{Var}(K)$ ):**
 
-$$Var(K) = E[K^2] - (E[K])^2 = \frac{Q_{fs}}{N} - \left(\frac{C_{fs}}{N}\right)^2$$
+$$\text{Var}(K) = E[K^2] - (E[K])^2 = \frac{Q_{fs}}{N} - \left(\frac{C_{fs}}{N}\right)^2$$
 
-### Recursive Free Spin Ratio ($q$)
-
-Since free spins can re-trigger recursively during bonus play with the exact same probability and distribution, the total expected number of free spins generated per paid spin ($q$) forms a converging geometric series (converging under $E[K] < 1$):
+* **Recursive Free Spin Ratio ($q$):** Total expected free spins generated per paid spin (converging under $E[K] < 1$):
 
 $$q = \frac{E[K]}{1 - E[K]} = \frac{C_{fs}}{N - C_{fs}}$$
 
----
+* **Variance of Total Free Spins Series Length ( $\text{Var}(N_{fg})$ ):**
 
-## 4. Total Expected Value (RTP)
-
-During Free Spins, all base game payouts are multiplied by $m$. Accounting for the average $q$ free spins generated by each paid spin, the overall expected payout per spin is:
-
-$$EV = EV_{base} + q \cdot m \cdot EV_{base} = EV_{base} \cdot (1 + m \cdot q)$$
+$$\text{Var}(N_{fg}) = \frac{\text{Var}(K)}{(1 - E[K])^3}$$
 
 ---
 
-## 5. Total Variance ($D$)
+## 4. Exact Trigger-to-Payout Covariance ($C_{XK}$)
 
-The overall variance for a complete spin cycle (1 paid spin + its resulting series of free spins) is computed via the **Law of Total Variance** (Eve's Law), taking into account per-spin payout volatility as well as the randomness of the free spin series length.
+Because triggering combinations (e.g., 4 or 5 scatters) frequently award substantial direct payouts alongside free spins, the spin payout $X$ and the awarded free spin length $K$ are correlated.
 
-Let $N_{fg}$ be the total random length of a free spin series generated by 1 paid spin. Its parameters are:
+Using $S_{tf}$, the exact covariance between a single spin's payout $X$ and its awarded free spin length $K$ is:
 
-* **Expected Total Free Spins:** $E[N_{fg}] = q = \frac{E[K]}{1 - E[K]}$
-* **Variance of Total Free Spins:** $Var(N_{fg}) = \frac{Var(K)}{(1 - E[K])^3}$
+$$C_{XK} = \text{Cov}(X, K) = E[X \cdot K] - E[X] \cdot E[K] = \frac{S_{tf}}{N} - \mu \cdot E[K]$$
 
-### Bonus Spin Parameters
+---
 
-* **Bonus Spin Expected Value:** $\mu_{fg} = m \cdot EV_{base}$
-* **Bonus Spin Variance:** $D_{fg} = m^2 \cdot D_{base}$
+## 5. Total Expected Value ($EV$) and Total Variance ($DX$)
 
-### Complete Variance Formula
+During free spins, all payouts are multiplied by $m$.
 
-Applying Wald's identity / the Law of Total Variance for random sums of random variables:
+### Total Expected Value ($EV$ / $RTP$)
 
-$$D = D_{base} + \mu_{fg}^2 \cdot Var(N_{fg}) + E[N_{fg}] \cdot D_{fg}$$
+$$EV = \mu \cdot (1 + m \cdot q)$$
 
-Substituting the explicit components yields the final closed-form expression for variance:
+### Total Variance ($DX$)
 
-$$D = D_{base} \left(1 + q \cdot m^2\right) + (m \cdot EV_{base})^2 \cdot \frac{Var(K)}{(1 - E[K])^3}$$
+Applying the Law of Total Variance for recursive branching processes, accounting for both the base-spin trigger covariance ($C_{XK}$) and re-trigger covariances within the bonus round ($m \cdot C_{XK}$):
+
+$$DX = D \left(1 + q \cdot m^2\right) + (m \cdot \mu)^2 \cdot \frac{\text{Var}(K)}{(1 - E[K])^3} + 2 \cdot \frac{m \cdot \mu}{1 - E[K]} \cdot C_{XK} \cdot (1 + q \cdot m)$$
 
 ---
 
@@ -108,13 +115,14 @@ $$D = D_{base} \left(1 + q \cdot m^2\right) + (m \cdot EV_{base})^2 \cdot \frac{
 | Variable | Formula / Source | Description |
 | --- | --- | --- |
 | **$N$** | $r_1 \cdot r_2 \cdot r_3 \cdot r_4 \cdot r_5$ | Total combinatorial search space |
-| **$EV_{base}$** | $S_{tot} / N$ | Expected Value of 1 base spin |
-| **$D_{base}$** | $(Q / N) - EV_{base}^2$ | Variance of 1 base spin |
-| **$HR_{fg}$** | $C_{fg} / N$ | Probability of triggering a bonus session |
+| **$\mu$** | $S / N$ | Expected Value of 1 base spin |
+| **$D$** | $(Q / N) - \mu^2$ | Variance of 1 base spin |
+| **$HR_{fg}$** | $C_{fg} / N$ | Probability of triggering free spins |
 | **$E[K]$** | $C_{fs} / N$ | Expected initial free spins per spin |
-| **$E[K^2]$** | $Q_{fs} / N$ | Second moment of initial free spins |
-| **$Var(K)$** | $(Q_{fs} / N) - (C_{fs} / N)^2$ | Variance of initial free spin count |
-| **$q$** | $C_{fs} / (N - C_{fs})$ | Ratio of total free spins to paid spins |
-| **$EV$** | $EV_{base} \cdot (1 + m \cdot q)$ | **Total Game Expected Value (RTP)** |
-| **$D$** | $D_{base} \left(1 + q \cdot m^2\right) + (m \cdot EV_{base})^2 \cdot \frac{Var(K)}{(1 - E[K])^3}$ | **Total Game Variance ($D$)** |
-| **$\sigma$** | $\sqrt{D}$ | Standard Deviation ($\sigma$) |
+| **$\text{Var}(K)$** | $(Q_{fs} / N) - (C_{fs} / N)^2$ | Variance of initial free spin length |
+| **$q$** | $C_{fs} / (N - C_{fs})$ | Expected total free spins per paid spin |
+| **$\text{Var}(N_{fg})$** | $\frac{\text{Var}(K)}{(1 - E[K])^3}$ | Variance of total free spin series length |
+| **$C_{XK}$** | $\frac{S_{tf}}{N} - \mu \cdot E[K]$ | Exact covariance between spin payout and free spin length |
+| **$EV$** | $\mu \cdot (1 + m \cdot q)$ | **Total Game Expected Value (RTP)** |
+| **$DX$** | $D(1 + q m^2) + (m \mu)^2 \text{Var}(N_{fg}) + 2 \frac{m \mu}{1 - E[K]} C_{XK} (1 + q m)$ | **Total Game Variance** |
+| **$\sigma$** | $\sqrt{DX}$ | Standard Deviation ($\sigma$) |

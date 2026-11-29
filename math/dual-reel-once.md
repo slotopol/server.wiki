@@ -1,9 +1,14 @@
 
-# Mathematical Model: Dual-Reel Set (Single Re-Trigger Limit)
+# Mathematical Model: Dual-Reel Set (Single Re-Trigger Limit with Exact Covariance)
 
-This document outlines the closed-form formulas for calculating the Expected Value ($EV$ / $RTP$), Variance ($D$), and Bonus Hit Rate ($HR_{fg}$) for a slot game utilizing **two independent reel sets** under the constraint that **Free Spins can re-trigger at most once** during a bonus feature.
+This document defines the closed-form equations for calculating the Expected Value ($EV$ / $RTP$), Total Variance ($DX$), and Free Spins Hit Rate ($HR_{fg}$) of a slot machine utilizing **two independent reel sets** under the following mechanics:
 
-Parameters $EV_b$ and $D_b$ represent the **unscaled** expected value and variance of the bonus reels (without multiplier $m$).
+1. Base paid spins evaluate on the **Regular Reel Set ($r$)**.
+2. A base trigger awards an initial free spin series of length $L_{k,r}$ (or fixed $L_r$).
+3. Free spins evaluate on the **Free Spin Reel Set ($f$)**.
+4. A re-trigger can occur **at most once** during the free spin feature, awarding an additional series of free spins of length $L_f$. Subsequent re-trigger combinations on the free spin reels are ignored.
+
+In this model, $\mu_f$ and $D_f$ represent the **unscaled** expected value and variance of the free spin reels (without multiplier $m$). The model explicitly accounts for trigger-to-payout covariances on both reel sets via $S_{tf,r}$ and $S_{tf,f}$.
 
 ---
 
@@ -11,19 +16,29 @@ Parameters $EV_b$ and $D_b$ represent the **unscaled** expected value and varian
 
 ### A. Regular Game Reel Set ($r$)
 
-* **Total Combinations:** $N_r = r_{1,r} \cdot r_{2,r} \cdot r_{3,r} \cdot r_{4,r} \cdot r_{5,r}$
-* **$S_{tot,r}$**: Sum of payouts across all evaluated lines for all $N_r$ base combinations.
-* **$Q_r$**: Sum of squared payouts per spin across all $N_r$ base combinations.
-* **$C_{fg,r}$**: Total count of base combinations triggering a free game series.
-* **$C_{fs,r}$**: Total count of free spins awarded directly from base game triggers ($\sum L_{k,r}$).
-* **$Q_{fs,r}$**: Sum of squared free spin series lengths from base game triggers ($\sum L_{k,r}^2$).
+Let $x_{n,r}$ denote the line and scatter payout on regular combination $n \in \{1 \dots N_r\}$, and $k_{n,r} \in \{0, L_{3,r}, L_{4,r}, L_{5,r}\}$ denote the initial free spins awarded:
 
-### B. Bonus Game Reel Set ($b$)
+* **Total Combinations ($N_r$):** $N_r = r_{1,r} \cdot r_{2,r} \cdot r_{3,r} \cdot r_{4,r} \cdot r_{5,r}$
+* **$S_r$**: Sum of payouts across all $N_r$ regular combinations ($\sum_{n=1}^{N_r} x_{n,r}$).
+* **$Q_r$**: Sum of squared payouts across all $N_r$ regular combinations ($\sum_{n=1}^{N_r} x_{n,r}^2$).
+* **$C_{fg,r}$**: Count of regular combinations triggering a free spin series.
+* **$C_{fs,r}$**: Total initial free spins awarded across all regular triggers ($\sum_{n=1}^{N_r} k_{n,r}$).
+* **$Q_{fs,r}$**: Sum of squared initial free spin series lengths across all regular triggers ($\sum_{n=1}^{N_r} k_{n,r}^2$).
+* **$S_{tf,r}$** *(Sum of Trigger Freespins — Regular)*: Sum of products of regular spin payout and awarded free spin length:
 
-* **Total Combinations:** $N_b = r_{1,b} \cdot r_{2,b} \cdot r_{3,b} \cdot r_{4,b} \cdot r_{5,b}$
-* **$S_{tot,b}$**: Sum of payouts across all evaluated lines for all $N_b$ bonus combinations.
-* **$Q_b$**: Sum of squared payouts per spin across all $N_b$ bonus combinations.
-* **$C_{fg,b}$**: Total count of bonus combinations that yield a re-trigger condition.
+$$S_{tf,r} = \sum_{n=1}^{N_r} x_{n,r} \cdot k_{n,r}$$
+
+### B. Free Spin Reel Set ($f$)
+
+Let $x_{n,f}$ denote the unscaled line and scatter payout on free spin combination $n \in \{1 \dots N_f\}$, and $I_{n,f} \in \{0, 1\}$ be the indicator of whether combination $n$ satisfies the re-trigger condition:
+
+* **Total Combinations ($N_f$):** $N_f = r_{1,f} \cdot r_{2,f} \cdot r_{3,f} \cdot r_{4,f} \cdot r_{5,f}$
+* **$S_f$**: Sum of unscaled payouts across all $N_f$ free spin combinations ($\sum_{n=1}^{N_f} x_{n,f}$).
+* **$Q_f$**: Sum of squared unscaled payouts across all $N_f$ free spin combinations ($\sum_{n=1}^{N_f} x_{n,f}^2$).
+* **$C_{fg,f}$**: Count of free spin combinations satisfying the re-trigger condition ($\sum_{n=1}^{N_f} I_{n,f}$).
+* **$S_{tf,f}$** *(Sum of Trigger Freespins — Free Spins)*: Sum of products of unscaled free spin payout and the awarded re-trigger length $L_f$ on re-triggering combinations:
+
+$$S_{tf,f} = \sum_{n=1}^{N_f} x_{n,f} \cdot (I_{n,f} \cdot L_f)$$
 
 ---
 
@@ -31,31 +46,31 @@ Parameters $EV_b$ and $D_b$ represent the **unscaled** expected value and varian
 
 ### Regular Spins (Paid Spin)
 
-* **Base Expected Value ($EV_r$):**
+* **Regular Expected Value ($\mu_r$):**
 
-$$EV_r = \frac{S_{tot,r}}{N_r}$$
+$$\mu_r = \frac{S_r}{N_r}$$
 
-* **Base Variance ($D_r$):**
+* **Regular Variance ($D_r$):**
 
-$$D_r = \frac{Q_r}{N_r} - EV_r^2$$
+$$D_r = \frac{Q_r}{N_r} - \mu_r^2$$
 
-### Bonus Spins (Free Spin — Raw / Unscaled)
+### Free Spins (Unscaled / Raw)
 
-* **Bonus Expected Value ($EV_b$):**
+* **Free Spin Expected Value ($\mu_f$):**
 
-$$EV_b = \frac{S_{tot,b}}{N_b}$$
+$$\mu_f = \frac{S_f}{N_f}$$
 
-* **Bonus Variance ($D_b$):**
+* **Free Spin Variance ($D_f$):**
 
-$$D_b = \frac{Q_b}{N_b} - EV_b^2$$
+$$D_f = \frac{Q_f}{N_f} - \mu_f^2$$
 
 ---
 
-## 3. Hit Rates & Re-Trigger Probabilities
+## 3. Hit Rates & Single Re-Trigger Series Parameters ($N_{fg}$)
 
-### A. Base Game Triggers ($K_r$)
+### A. Initial Free Spins from Regular Reels ($K_r$)
 
-* **Base Bonus Hit Rate ($HR_{fg}$):** Probability of triggering a bonus session from 1 base paid spin:
+* **Overall Free Spins Hit Rate ($HR_{fg}$):** Probability of triggering a free spin session from 1 paid regular spin:
 
 $$HR_{fg} = \frac{C_{fg,r}}{N_r}$$
 
@@ -63,134 +78,94 @@ $$HR_{fg} = \frac{C_{fg,r}}{N_r}$$
 
 $$E[K_r] = \frac{C_{fs,r}}{N_r}$$
 
-* **Second Moment ($E[K_r^2]$):**
+* **Variance of Initial Free Spins ( $\text{Var}(K_r)$ ):**
 
-$$E[K_r^2] = \frac{Q_{fs,r}}{N_r}$$
+$$\text{Var}(K_r) = \frac{Q_{fs,r}}{N_r} - \left(\frac{C_{fs,r}}{N_r}\right)^2$$
 
-* **Variance of Initial Free Spins ( $Var(K_r)$ ):**
+* **Mean Initial Series Length ($\bar{L}_r$, conditional on trigger):**
 
-$$Var(K_r) = E[K_r^2] - E[K_r]^2 = \frac{Q_{fs,r}}{N_r} - \left(\frac{C_{fs,r}}{N_r}\right)^2$$
+$$\bar{L}_r = \frac{E[K_r]}{HR_{fg}} = \frac{C_{fs,r}}{C_{fg,r}}$$
 
-### B. Single Re-Trigger Probability per Bonus Spin ($p_b$)
+### B. Single Re-Trigger Probability ($p_f$ and $P_{\text{retrigger}}$)
 
-The probability of hitting a re-trigger condition on a single bonus spin is:
+* **Single-Spin Re-Trigger Probability ($p_f$):**
 
-$$p_b = \frac{C_{fg,b}}{N_b}$$
+$$p_f = \frac{C_{fg,f}}{N_f}$$
 
----
+* **Session Re-Trigger Probability ($P_{\text{retrigger}}$):** Probability of hitting the single allowed re-trigger (awarding $L_f$ spins) during an initial series of length $L_r$:
 
-## 4. Derivation of Total Free Spin Variance ( $Var(N_{fg})$ )
+$$P_{\text{retrigger}}(L_r) = 1 - (1 - p_f)^{L_r}$$
 
-Let $N_{fg}$ be the total random number of free spins awarded from a single paid spin. It can be decomposed as:
+*(Using the mean initial length $\bar{L}_r$: $P_{\text{retrigger}} = 1 - (1 - p_f)^{\bar{L}_r}$.)*
 
-$$N_{fg} = K_r + L_{\text{extra}}$$
+### C. Total Free Spins Series Length ($N_{fg} = K_r + L_{\text{extra}}$)
 
-where $K_r$ is the initial free spin award, and $L_{\text{extra}}$ is the additional free spins awarded by a re-trigger ($0$ or $L_b$).
+* **Expected Total Free Spins Ratio ($q$):** Total expected free spins generated per paid regular spin:
 
-The total variance of the sum is:
+$$q = E[N_{fg}] = E[K_r] + HR_{fg} \cdot L_f \cdot P_{\text{retrigger}}$$
 
-$$Var(N_{fg}) = Var(K_r) + Var(L_{\text{extra}}) + 2 \cdot Cov(K_r, L_{\text{extra}})$$
+* **Variance of Additional Re-Triggered Spins ( $\text{Var}(L_{\text{extra}})$ ):**
 
----
+$$\text{Var}(L_{\text{extra}}) = HR_{fg} \cdot L_f^2 \cdot P_{\text{retrigger}}(1 - P_{\text{retrigger}}) + P_{\text{retrigger}}^2 \cdot L_f^2 \cdot HR_{fg}(1 - HR_{fg})$$
 
-### Step 4.1: Derivation of $Var(L_{\text{extra}})$
+* **Covariance Between Initial Award and Re-Trigger ( $\text{Cov}(K_r, L_{\text{extra}})$ ):**
+* *For fixed initial award $L_r$:*
 
-The random variable $L_{\text{extra}}$ takes values:
+$$\text{Cov}(K_r, L_{\text{extra}}) = L_r \cdot L_f \cdot P_{\text{retrigger}} \cdot HR_{fg} \cdot (1 - HR_{fg})$$
 
-* $L_b$ if a feature is triggered and at least one re-trigger occurs during the initial $K_r$ spins.
-* $0$ otherwise.
+* *For variable initial awards $L_k \in \{L_{3,r}, L_{4,r}, L_{5,r}\}$ with counts $C_r[k]$:*
 
-For a specific initial length $K_r = L_r$, the conditional probability of getting the single allowed re-trigger is:
+$$\text{Cov}(K_r, L_{\text{extra}}) = \left( \frac{L_f}{N_r} \sum_{k=3}^{5} C_r[k] \cdot L_k \left(1 - (1 - p_f)^{L_k}\right) \right) - E[K_r] \cdot \left(HR_{fg} \cdot L_f \cdot P_{\text{retrigger}}\right)$$
 
-$$P_{\text{retrigger}}(L_r) = 1 - (1 - p_b)^{L_r}$$
+* **Variance of Total Free Spins Series Length ( $\text{Var}(N_{fg})$ ):**
 
-Using the Law of Total Variance conditioned on the feature entry event $B$ (where $P(B) = HR_{fg}$):
-
-#### 1. Expected Conditional Variance
-
-Within a feature session of mean length $\bar{L}_r$:
-
-$$Var(L_{\text{extra}} \mid \text{feature}) = L_b^2 \cdot P_{\text{retrigger}}(\bar{L}_r) \cdot \left(1 - P_{\text{retrigger}}(\bar{L}_r)\right)$$
-
-$$E[Var(L_{\text{extra}} \mid B)] = HR_{fg} \cdot L_b^2 \cdot P_{\text{retrigger}} \cdot (1 - P_{\text{retrigger}})$$
-
-#### 2. Variance of Conditional Expectation
-
-$$E[L_{\text{extra}} \mid \text{feature}] = L_b \cdot P_{\text{retrigger}}$$
-
-$$E[L_{\text{extra}} \mid \text{no feature}] = 0$$
-
-$$Var(E[L_{\text{extra}} \mid B]) = (L_b \cdot P_{\text{retrigger}})^2 \cdot HR_{fg} \cdot (1 - HR_{fg})$$
-
-#### Combining Both Terms
-
-$$Var(L_{\text{extra}}) = HR_{fg} \cdot L_b^2 \cdot P_{\text{retrigger}} (1 - P_{\text{retrigger}}) + P_{\text{retrigger}}^2 \cdot L_b^2 \cdot HR_{fg} (1 - HR_{fg})$$
+$$\text{Var}(N_{fg}) = \text{Var}(K_r) + \text{Var}(L_{\text{extra}}) + 2 \cdot \text{Cov}(K_r, L_{\text{extra}})$$
 
 ---
 
-### Step 4.2: Derivation of $Cov(K_r, L_{\text{extra}})$
+## 4. Exact Trigger-to-Payout Covariances
 
-By definition, covariance is:
+### A. Regular Spin Trigger Covariance ($C_{XK,r}$)
 
-$$Cov(K_r, L_{\text{extra}}) = E[K_r \cdot L_{\text{extra}}] - E[K_r] \cdot E[L_{\text{extra}}]$$
+Using $S_{tf,r}$, the exact covariance between a regular spin's payout $X_r$ and its awarded initial free spin count $K_r$ is:
 
-#### Case 1: Fixed Initial Award ($L_r = \text{const}$)
+$$C_{XK,r} = \text{Cov}(X_r, K_r) = \frac{S_{tf,r}}{N_r} - \mu_r \cdot E[K_r]$$
 
-If every trigger awards the exact same number of spins $L_r$ (i.e., $L_3 = L_4 = L_5 = L_r$):
+Because each initial free spin generates an expected $1 + \Delta_f$ total free spins in the session (where $\Delta_f = \frac{\partial E[L_{\text{extra}}]}{\partial K_r} \approx L_f \cdot p_f (1 - p_f)^{\bar{L}_r - 1}$, or for fixed $L_r$, $\frac{E[N_{fg}]}{E[K_r]} = 1 + \frac{L_f P_{\text{retrigger}}}{L_r}$), the resulting covariance between the regular triggering spin payout $X_r$ and total free spin series payout $Y$ is:
 
-1. $E[K_r] = HR_{fg} \cdot L_r$
-2. $E[L_{\text{extra}}] = HR_{fg} \cdot L_b \cdot P_{\text{retrigger}}$
-3. $E[K_r \cdot L_{\text{extra}}] = HR_{fg} \cdot L_r \cdot \left( L_b \cdot P_{\text{retrigger}} \right)$
+$$\text{Cov}(X_r, Y) = m \cdot \mu_f \cdot \left(1 + \frac{L_f \cdot P_{\text{retrigger}}}{\bar{L}_r}\right) \cdot C_{XK,r}$$
 
-Substituting into covariance:
+### B. Internal Free Spin Re-Trigger Covariance ($C_{XK,f}$)
 
-$$Cov(K_r, L_{\text{extra}}) = HR_{fg} \cdot L_r \cdot L_b \cdot P_{\text{retrigger}} - (HR_{fg} \cdot L_r) \cdot (HR_{fg} \cdot L_b \cdot P_{\text{retrigger}})$$
+During the initial $\bar{L}_r$ free spins, at most one re-trigger can occur. Using $S_{tf,f}$, the single-spin unscaled covariance between a free spin payout $X_f$ and the re-trigger award $I_f \cdot L_f$ is:
 
-$$Cov(K_r, L_{\text{extra}}) = L_r \cdot L_b \cdot P_{\text{retrigger}} \cdot HR_{fg} \cdot (1 - HR_{fg})$$
+$$C_{XK,f} = \text{Cov}(X_f, I_f \cdot L_f) = \frac{S_{tf,f}}{N_f} - \mu_f \cdot (p_f \cdot L_f)$$
 
-#### Case 2: Variable Initial Award ($L_3 \neq L_4 \neq L_5$)
+Accounting for the single-retrigger cap over an active session (where a re-trigger can only be realized if no earlier spin in the session has already claimed it), the effective session-level internal covariance factor per paid spin is:
 
-When scatter counts yield different initial spin awards $L_k \in \{L_3, L_4, L_5\}$ with combination counts $C[k]$:
+$$\text{Cov}_{\text{internal}} = HR_{fg} \cdot \left( \frac{P_{\text{retrigger}}}{p_f} \right) \cdot (m \cdot C_{XK,f}) \cdot (m \cdot \mu_f)$$
 
-$$E[K_r \cdot L_{\text{extra}}] = \frac{1}{N_r} \sum_{k=3}^{5} C[k] \cdot L_k \cdot \left[ L_b \left(1 - (1 - p_b)^{L_k}\right) \right]$$
-
-$$Cov(K_r, L_{\text{extra}}) = \left( \frac{L_b}{N_r} \sum_{k=3}^{5} C[k] \cdot L_k \left(1 - (1 - p_b)^{L_k}\right) \right) - E[K_r] \cdot E[L_{\text{extra}}]$$
+*(Note: When $p_f \to 0$, $\frac{P_{\text{retrigger}}}{p_f} \to \bar{L}_r$, recovering the standard linear scaling $HR_{fg} \cdot \bar{L}_r = E[K_r]$.)*
 
 ---
 
-### Step 4.3: Final Expression for $Var(N_{fg})$
+## 5. Total Expected Value ($EV$) and Total Variance ($DX$)
 
-Combining all derived components:
+During free spins, all payouts from the free spin reel set are multiplied by $m$.
 
-$$Var(N_{fg}) = Var(K_r) + Var(L_{\text{extra}}) + 2 \cdot Cov(K_r, L_{\text{extra}})$$
+### Total Expected Value ($EV$ / $RTP$)
 
-For a fixed initial spin award $L_r$:
+$$EV = \mu_r + q \cdot m \cdot \mu_f = \mu_r + \left( E[K_r] + HR_{fg} \cdot L_f \cdot P_{\text{retrigger}} \right) \cdot m \cdot \mu_f$$
 
-$$Var(N_{fg}) = Var(K_r) + L_b^2 P_{\text{retrigger}} HR_{fg} \left( 1 - HR_{fg} P_{\text{retrigger}} \right) + 2 L_r L_b P_{\text{retrigger}} HR_{fg} (1 - HR_{fg})$$
+### Total Variance ($DX$)
 
----
+Applying the Law of Total Variance with exact trigger covariances on both reel sets:
 
-## 5. Total Expected Value (RTP)
+$$DX = D_r + q \cdot m^2 \cdot D_f + (m \cdot \mu_f)^2 \cdot \text{Var}(N_{fg}) + 2 \cdot \text{Cov}(X_r, Y) + 2 \cdot \text{Cov}_{\text{internal}}$$
 
-$$EV = EV_r + q \cdot m \cdot EV_b$$
+Expanding the covariance terms gives the explicit closed-form equation:
 
-where the total expected free spins ratio per paid spin $q = E[N_{fg}]$ is:
-
-$$q = E[K_r] + E[L_{\text{extra}}] = E[K_r] + HR_{fg} \cdot L_b \cdot P_{\text{retrigger}}$$
-
-$$EV = EV_r + \left( E[K_r] + HR_{fg} \cdot L_b \cdot P_{\text{retrigger}} \right) \cdot m \cdot EV_b$$
-
----
-
-## 6. Total Game Variance ($D$)
-
-Applying the Law of Total Variance (Eve's Law) for the full cycle (1 paid spin + its single-retrigger constrained bonus series of $N_{fg}$ spins):
-
-$$D = D_r + q \cdot m^2 \cdot D_b + (m \cdot EV_b)^2 \cdot Var(N_{fg})$$
-
-Substituting the explicit components:
-
-$$D = D_r + \left( E[K_r] + HR_{fg} L_b P_{\text{retrigger}} \right) m^2 D_b + (m EV_b)^2 \left[ Var(K_r) + Var(L_{\text{extra}}) + 2 Cov(K_r, L_{\text{extra}}) \right]$$
+$$DX = D_r + q m^2 D_f + (m \mu_f)^2 \text{Var}(N_{fg}) + 2 m \mu_f \left[ \left(1 + \frac{L_f P_{\text{retrigger}}}{\bar{L}_r}\right) C_{XK,r} + HR_{fg} \frac{P_{\text{retrigger}}}{p_f} m C_{XK,f} \right]$$
 
 ---
 
@@ -198,16 +173,16 @@ $$D = D_r + \left( E[K_r] + HR_{fg} L_b P_{\text{retrigger}} \right) m^2 D_b + (
 
 | Variable | Formula / Source | Description |
 | --- | --- | --- |
-| **$N_r, N_b$** | $\prod r_{i,r}, \prod r_{i,b}$ | Combinatorial space sizes for regular and bonus reels |
-| **$EV_r, D_r$** | $S_{tot,r}/N_r, \quad Q_r/N_r - EV_r^2$ | Unscaled EV and Variance of 1 base spin |
-| **$EV_b, D_b$** | $S_{tot,b}/N_b, \quad Q_b/N_b - EV_b^2$ | Unscaled EV and Variance of 1 bonus spin |
-| **$HR_{fg}$** | $C_{fg,r} / N_r$ | Overall Bonus Hit Rate (per paid spin) |
-| **$p_b$** | $C_{fg,b} / N_b$ | Single-spin re-trigger probability on bonus reels |
-| **$P_{\text{retrigger}}$** | $1 - (1 - p_b)^{\bar{L}_r}$ | Probability of hitting the single allowed re-trigger |
-| **$Var(L_{\text{extra}})$** | *See Step 4.1* | Variance of re-triggered free spin count |
-| **$Cov(K_r, L_{\text{extra}})$** | *See Step 4.2* | **Covariance between primary award and re-trigger** |
-| **$q$** | $E[K_r] + HR_{fg} \cdot L_b \cdot P_{\text{retrigger}}$ | Total expected free spins per paid spin |
-| **$Var(N_{fg})$** | $Var(K_r) + Var(L_{\text{extra}}) + 2 Cov(K_r, L_{\text{extra}})$ | **Total variance of free spin series length** |
-| **$EV$** | $EV_r + q \cdot m \cdot EV_b$ | **Total Game Expected Value (RTP)** |
-| **$D$** | $D_r + q \cdot m^2 \cdot D_b + (m \cdot EV_b)^2 \cdot Var(N_{fg})$ | **Total Game Variance ($D$)** |
-| **$\sigma$** | $\sqrt{D}$ | Standard Deviation ($\sigma$) |
+| **$N_r, N_f$** | $\prod r_{i,r}, \quad \prod r_{i,f}$ | Combinatorial search space sizes for regular ($r$) and free spin ($f$) reels |
+| **$\mu_r, D_r$** | $S_r / N_r, \quad (Q_r / N_r) - \mu_r^2$ | Expected Value and Variance of 1 regular spin |
+| **$\mu_f, D_f$** | $S_f / N_f, \quad (Q_f / N_f) - \mu_f^2$ | **Unscaled** Expected Value and Variance of 1 free spin |
+| **$HR_{fg}$** | $C_{fg,r} / N_r$ | **Overall Free Spins Hit Rate (per paid spin)** |
+| **$p_f$** | $C_{fg,f} / N_f$ | Single-spin re-trigger probability on free spin reels |
+| **$P_{\text{retrigger}}$** | $1 - (1 - p_f)^{\bar{L}_r}$ | Probability of hitting the single allowed re-trigger in a session |
+| **$q$** | $E[K_r] + HR_{fg} \cdot L_f \cdot P_{\text{retrigger}}$ | Expected total free spins per paid spin |
+| **$\text{Var}(N_{fg})$** | $\text{Var}(K_r) + \text{Var}(L_{\text{extra}}) + 2 \text{Cov}(K_r, L_{\text{extra}})$ | Variance of total free spin series length |
+| **$C_{XK,r}$** | $\frac{S_{tf,r}}{N_r} - \mu_r \cdot E[K_r]$ | Exact trigger covariance on regular reels |
+| **$C_{XK,f}$** | $\frac{S_{tf,f}}{N_f} - \mu_f \cdot (p_f \cdot L_f)$ | Exact single-spin re-trigger covariance on free spin reels (unscaled) |
+| **$EV$** | $\mu_r + q \cdot m \cdot \mu_f$ | **Total Game Expected Value (RTP)** |
+| **$DX$** | *See Section 5* | **Total Game Variance** |
+| **$\sigma$** | $\sqrt{DX}$ | Standard Deviation ($\sigma$) |
