@@ -1,112 +1,116 @@
+# Bonus Buy (Feature Buy) Pricing & Variance
 
-# Mathematical Model: Bonus Buy (Feature Buy) Pricing & Variance
-
-This document defines the closed-form equations for calculating the minimum bet multiplier cost ($C_{\text{buy}}$), effective Return to Player ($RTP_{\text{buy}}$), and round variance ($DX_{\text{buy}}$) for a **Bonus Buy** feature that triggers a recursive free spin session.
-
----
-
-## 1. Fundamental RTP Parity Condition
-
-Let $C_{\text{buy}}$ denote the purchase price expressed as a multiple of the base bet ($\times\text{Bet}$), and $E[W_{\text{buy}}]$ denote the total expected payout (in base bets) awarded by the purchased feature round.
-
-To maintain mathematical parity with the base game's target Return to Player ($EV$):
-
-$$RTP_{\text{buy}} = \frac{E[W_{\text{buy}}]}{C_{\text{buy}}} \le EV$$
-
-Solving for the minimum break-even purchase price yields:
-
-$$C_{\text{buy, min}} = \frac{E[W_{\text{buy}}]}{EV}$$
-
-In industry practice, providers evaluate $E[W_{\text{buy}}]$ using one of two trigger-generation methodologies.
+This document defines the closed-form equations for pricing **Bonus Buy (Feature Buy)** modes and computing their payout variance, volatility index, bankroll requirements, convergence intervals, and higher-order distribution moments with explicit accounting for the free-spin win multiplier $m$.
 
 ---
 
-## 2. Approach 1: Minimum Guaranteed Trigger ($L_{\min}$)
+## 1. Core Notation & Multiplier Scaling ($m$)
 
-In the standard industry implementation, purchasing the bonus forces a minimum qualifying scatter trigger (typically 3 scatters awarding $L_3$ initial free spins) while suppressing concurrent line wins on the triggering spin.
+Unless explicitly stated otherwise, payout variables are expressed in **base bet multiples** ($\times\text{BaseBet}$), and $m \ge 1$ denotes the win multiplier applied to free-spin (and multiplier-scaled bonus) winnings:
 
-### A. Expected Total Recursive Free Spins
-
-Given a deterministic initial award of $L_3$ spins, the expected total number of free spins played in the recursive series is:
-
-$$E[N_{fg} \mid L_3] = \frac{L_3}{1 - E[K_f]}$$
-
-*(Note: For a single-reel set model, $E[K_f] = E[K] = \frac{C_{fs}}{N}$; for a dual-reel set model, $E[K_f] = \frac{C_{fs,f}}{N_f}$.)*
-
-### B. Expected Series Payout
-
-Let $\mu_{fg}$ and $D_{fg}$ be the effective single-spin expected value and variance during free spins (incorporating multiplier $m$ and any mini-games per Variant A or Variant B). The expected payout accumulated across all free spins in the series is:
-
-$$E[W_{\text{series}} \mid L_3] = \frac{L_3}{1 - E[K_f]} \cdot \mu_{fg}$$
-
-### C. Direct Trigger Spin Payout ($W_{\text{trig}, 3}$)
-
-* If 3 scatters award a direct scatter payout $P_{\text{scat}, 3}$ on the paytable, then $W_{\text{trig}, 3} = P_{\text{scat}, 3}$.
-* If scatters do not pay independently, then $W_{\text{trig}, 3} = 0$.
-
-### D. Minimum Purchase Price ($C_{\text{buy, min}}$)
-
-$$C_{\text{buy, min}} = \frac{W_{\text{trig}, 3} + \frac{L_3}{1 - E[K_f]} \cdot \mu_{fg}}{EV}$$
+* $W_{\text{trig}}$: Payout on the triggering spin in base bet multiples (unmultiplied by $m$, with mean $\mu_{\text{trig}}$ and variance $\text{Var}(W_{\text{trig}})$ ).
+* $Y_{\text{fg}}$: Cumulative unmultiplied payout across a full free-spin bonus session (before applying $m$), with mean $\mu_{Y,\text{fg}} = E[Y_{\text{fg}}]$ and variance $DX_{Y,\text{fg}} = \text{Var}(Y_{\text{fg}})$.
+* $m$: Free-spin win multiplier applied to bonus session winnings (e.g., $m = 1$, $m = 3$, $m = 5$).
+* $RTP_{\text{buy}}$: Target return-to-player ratio for the Bonus Buy feature (e.g., $0.960$ or $0.965$).
 
 ---
 
-## 3. Approach 2: Natural / Fair Trigger Distribution
+## 2. Bonus Buy Fair Price $C_{\text{buy}}(m)$
 
-In games featuring progressive initial awards (e.g., $L_3, L_4, L_5$ free spins for 3, 4, or 5 scatters), the Bonus Buy RNG may sample a triggering spin directly from the base reel set's actual triggering combinations ($n \in \text{trigger}_r$) proportional to their combinatorial weights. Under this regime, the player receives the full natural distribution of initial spin lengths as well as concurrent scatter and line wins on the triggering spin.
+The expected total payout of a purchased bonus round (in base bet multiples) is:
 
-### A. Conditional Initial Free Spin Length ($\bar{L}_r$)
+$$E[W_{\text{bonus}}(m)] = \mu_{\text{trig}} + m \cdot \mu_{Y,\text{fg}}$$
 
-Using the accumulated base reel counters ($C_{fg,r}$ and $C_{fs,r}$):
+Dividing expected bonus payout by the target feature return $RTP_{\text{buy}}$ yields the fair Bonus Buy cost $C_{\text{buy}}(m)$ in base bet multiples:
 
-$$\bar{L}_r = E[K_r \mid \text{trigger}] = \frac{C_{fs,r}}{C_{fg,r}}$$
+$$C_{\text{buy}}(m) = \frac{\mu_{\text{trig}} + m \cdot \mu_{Y,\text{fg}}}{RTP_{\text{buy}}}$$
 
-### B. Conditional Trigger Spin Payout ($\bar{X}_{\text{trig}}$)
+### Special Cases
 
-Let $S_{\text{trig}, r} = \sum_{n \in \text{trigger}_r} x_{n,r}$ be the sum of base reel payouts across all triggering combinations:
+1. **Zero Trigger Payout ($\mu_{\text{trig}} = 0$):**
 
-$$\bar{X}_{\text{trig}} = \frac{S_{\text{trig}, r}}{C_{fg,r}}$$
+$$C_{\text{buy}}(m) = m \cdot C_{\text{buy}}(1)$$
 
-*(Note: If $S_{\text{trig}, r}$ is not tracked separately and initial spin awards are constant across all triggers such that $L_3 = L_4 = L_5 = L_r$, this value is recovered exactly from $S_{tf,r}$ via $\bar{X}_{\text{trig}} = \frac{S_{tf,r}}{C_{fs,r}}$.)*
+The feature buy price scales strictly linearly with $m$ (for example, $m = 3$ increases the cost by exactly $3\times$).
+2. **Non-Zero Trigger Payout ($\mu_{\text{trig}} > 0$):**
 
-### C. Expected Total Feature Payout ($E[W_{\text{buy}}]$)
+$$C_{\text{buy}}(m) = m \cdot C_{\text{buy}}(1) - (m - 1)\frac{\mu_{\text{trig}}}{RTP_{\text{buy}}}$$
 
-$$E[W_{\text{buy}}] = \bar{X}_{\text{trig}} + \frac{\bar{L}_r}{1 - E[K_f]} \cdot \mu_{fg}$$
-
-### D. Minimum Purchase Price ($C_{\text{buy, fair}}$)
-
-$$C_{\text{buy, fair}} = \frac{\bar{X}_{\text{trig}} + \frac{C_{fs,r}}{C_{fg,r}(1 - E[K_f])} \cdot \mu_{fg}}{EV}$$
+When $\mu_{Y,\text{fg}} \gg \mu_{\text{trig}}$, the price increases by slightly less than $m\times$ ($\approx m\times$) because $W_{\text{trig}}$ is not multiplied by $m$.
 
 ---
 
-## 4. Feature-Level Variance ($DX_{\text{buy}}$) & Industry Adjustments
+## 3. Bonus Round Variance & Buy-Normalized Metrics
 
-### A. Variance of a Purchased Bonus Round ($DX_{\text{buy}}$)
+Because the triggering spin payout $W_{\text{trig}}$ and the bonus session payout $Y_{\text{fg}}$ are independent across feature triggers, the unnormalized variance of a purchased bonus round (in squared base bets) is:
 
-Because base game dead spins are eliminated, the single-round variance of a purchased bonus feature (under Approach 1 with fixed initial length $L_3$ and deterministic trigger payout $W_{\text{trig},3}$) is:
+$$DX_{\text{bonus}}(m) = \text{Var}(W_{\text{trig}}) + m^2 \cdot DX_{Y,\text{fg}}$$
 
-$$DX_{\text{buy}} = \left(\frac{L_3}{1 - E[K_f]}\right) D_{fg} + \left(\frac{L_3 \cdot \text{Var}(K_f)}{(1 - E[K_f])^3}\right) \mu_{fg}^2 + 2 \cdot \frac{L_3 \cdot \mu_{fg}}{(1 - E[K_f])^2} \cdot C_{\text{spin},K,f}$$
+*(If the Bonus Buy deterministically awards a fixed trigger payout, then $\text{Var}(W_{\text{trig}}) = 0$ and $DX_{\text{bonus}}(m) = m^2 \cdot DX_{Y,\text{fg}}$.)*
 
-where $C_{\text{spin},K,f}$ is the effective single-spin re-trigger covariance on the free spin reels.
+### A. Buy-Cost Normalized Payouts
 
-### B. Commercial Pricing Grid & Regulatory Compliance
+To evaluate the Bonus Buy mode on a per-purchase basis where one feature buy costs $C_{\text{buy}}(m)$ base bets, define the normalized single-buy return variable:
 
-1. **Standard Price Rounding:** Commercial UI pricing typically rounds $C_{\text{buy, min}}$ to standard market increments ($50\times, 75\times, 80\times, 100\times, 120\times, 150\times, 200\times$).
-2. **Effective Buy RTP:** Once a commercial price $C_{\text{buy}}$ is selected, the certified Bonus Buy RTP is reported as:
+$$\widetilde{X}_{\text{buy}}(m) = \frac{W_{\text{bonus}}(m)}{C_{\text{buy}}(m)}$$
 
-$$RTP_{\text{buy}} = \frac{E[W_{\text{buy}}]}{C_{\text{buy}}}$$
+Its mean and variance per feature purchase are:
 
-Providers typically target $RTP_{\text{buy}} \in [EV - 0.5\%, \; EV + 0.5\%]$ while ensuring compliance with jurisdictional RTP ceilings (e.g., MGA, UKGC, GLI).
+$$\widetilde{\mu}_{\text{buy}}(m) = \frac{\mu_{\text{trig}} + m \cdot \mu_{Y,\text{fg}}}{C_{\text{buy}}(m)} = RTP_{\text{buy}}$$
+
+$$\widetilde{DX}_{\text{buy}}(m) = \frac{\text{Var}(W_{\text{trig}}) + m^2 \cdot DX_{Y,\text{fg}}}{\big(C_{\text{buy}}(m)\big)^2}, \qquad \widetilde{\sigma}_{\text{buy}}(m) = \sqrt{\widetilde{DX}_{\text{buy}}(m)}$$
+
+* When $\mu_{\text{trig}} = 0$ and $\text{Var}(W_{\text{trig}}) = 0$, the factor $m^2$ cancels out completely in $\widetilde{DX}_{\text{buy}}(m)$, leaving normalized variance, Volatility Index ($\widetilde{VI}_{\text{buy}}$), peak risk horizon ($N_{\max,\text{buy}}$), and convergence interval ($CI_{\text{buy}}$) invariant to $m$, while base-bet bankroll requirements scale linearly with $m$.
+
+### B. Volatility Index, Convergence, and Bankroll Formulas
+
+Using confidence factor $Z$ ($Z_{\text{one}}$ for one-sided risk, $Z_{\text{two}}$ for two-sided confidence intervals):
+
+* **Buy Volatility Index (in Feature Buy units):**
+
+$$\widetilde{VI}_{\text{buy}}(m) = Z_{\text{two}} \cdot \widetilde{\sigma}_{\text{buy}}(m)$$
+
+* **Convergence Interval (in Feature Purchases):**
+
+$$CI_{\text{buy}}(m) = \frac{Z_{\text{one}}^2 \cdot \widetilde{DX}_{\text{buy}}(m)}{(1 - RTP_{\text{buy}})^2}$$
+
+* **Peak Casino Risk Horizon (in Feature Purchases):**
+
+$$N_{\max,\text{buy}}(m) = \frac{Z_{\text{one}}^2 \cdot \widetilde{DX}_{\text{buy}}(m)}{4(1 - RTP_{\text{buy}})^2} = \frac{CI_{\text{buy}}(m)}{4}$$
+
+* **Peak Casino Bankroll (in Feature Buy units and in Base Bets):**
+
+$$\widetilde{BR}_{\text{casino, max, buy}}(m) = \frac{Z_{\text{one}}^2 \cdot \widetilde{DX}_{\text{buy}}(m)}{4(1 - RTP_{\text{buy}})}$$
+
+$$BR_{\text{casino, max, buy}}^{\text{(base bets)}}(m) = \widetilde{BR}_{\text{casino, max, buy}}(m) \cdot C_{\text{buy}}(m) = \frac{Z_{\text{one}}^2 \cdot DX_{\text{bonus}}(m)}{4\big(C_{\text{buy}}(m) - E[W_{\text{bonus}}(m)]\big)}$$
+
+* **Peak Player Bankroll at $N_{\max,\text{buy}}(m)$ (in Base Bets):**
+
+$$BR_{\text{player, max, buy}}^{\text{(base bets)}}(m) = 3 \cdot BR_{\text{casino, max, buy}}^{\text{(base bets)}}(m)$$
 
 ---
 
-## Summary Table of Bonus Buy Parameters
+## 4. Higher-Order Moments Under Multiplier $m$
 
-| Variable | Formula | Description |
+For independent $W_{\text{trig}}$ and $Y_{\text{fg}}$, the central moments of the unnormalized bonus round payout $W_{\text{bonus}}(m) = W_{\text{trig}} + m \cdot Y_{\text{fg}}$ (in base bets) are:
+
+$$\mu_{3,\text{bonus}}(m) = \mu_3(W_{\text{trig}}) + m^3 \cdot \mu_3(Y_{\text{fg}})$$
+
+$$\mu_{4,\text{bonus}}(m) = \mu_4(W_{\text{trig}}) + m^4 \cdot \mu_4(Y_{\text{fg}}) + 6 m^2 \cdot \text{Var}(W_{\text{trig}}) \cdot DX_{Y,\text{fg}}$$
+
+When $\text{Var}(W_{\text{trig}}) = \mu_3(W_{\text{trig}}) = \mu_4(W_{\text{trig}}) = 0$, skewness $\gamma_1$ and excess kurtosis $\gamma_2$ are invariant to $m$:
+
+$$\gamma_{1,\text{bonus}}(m) = \frac{m^3 \mu_3(Y_{\text{fg}})}{\big(m \sigma(Y_{\text{fg}})\big)^3} = \gamma_{1,\text{bonus}}(1), \qquad \gamma_{2,\text{bonus}}(m) = \frac{m^4 \mu_4(Y_{\text{fg}})}{\big(m \sigma(Y_{\text{fg}})\big)^4} - 3 = \gamma_{2,\text{bonus}}(1)$$
+
+---
+
+## Summary Table
+
+| Metric | Formula | Units / Notes |
 | --- | --- | --- |
-| **$E[N_{fg} \mid L_3]$** | $\frac{L_3}{1 - E[K_f]}$ | Expected total free spins for a minimum 3-scatter trigger |
-| **$C_{\text{buy, min}}$** | $\frac{W_{\text{trig}, 3} + E[N_{fg} \mid L_3] \cdot \mu_{fg}}{EV}$ | Minimum purchase price under **Approach 1** (Fixed $L_3$) |
-| **$\bar{L}_r$** | $C_{fs,r} / C_{fg,r}$ | Conditional mean initial free spins under **Approach 2** |
-| **$\bar{X}_{\text{trig}}$** | $S_{\text{trig}, r} / C_{fg,r}$ | Conditional mean payout of the triggering spin |
-| **$C_{\text{buy, fair}}$** | $\frac{\bar{X}_{\text{trig}} + \frac{\bar{L}_r}{1 - E[K_f]} \cdot \mu_{fg}}{EV}$ | Minimum purchase price under **Approach 2** (Natural Trigger) |
-| **$RTP_{\text{buy}}$** | $E[W_{\text{buy}}] / C_{\text{buy}}$ | Actual certified RTP at chosen commercial price $C_{\text{buy}}$ |
-| **$DX_{\text{buy}}$** | *See Section 4.A* | Round variance of a single purchased bonus feature |
+| **Fair Feature Buy Price** | $C_{\text{buy}}(m) = \dfrac{\mu_{\text{trig}} + m \cdot \mu_{Y,\text{fg}}}{RTP_{\text{buy}}}$ | Base bets; scales $\approx m\times$ (exact $m\times$ if $\mu_{\text{trig}} = 0$) |
+| **Raw Bonus Variance** | $DX_{\text{bonus}}(m) = \text{Var}(W_{\text{trig}}) + m^2 \cdot DX_{Y,\text{fg}}$ | Squared base bets |
+| **Normalized Buy Variance** | $\widetilde{DX}_{\text{buy}}(m) = \dfrac{DX_{\text{bonus}}(m)}{C_{\text{buy}}(m)^2}$ | Squared Feature Buy units |
+| **Buy Convergence ($CI_{\text{buy}}$)** | $\dfrac{Z_{\text{one}}^2 \cdot \widetilde{DX}_{\text{buy}}(m)}{(1 - RTP_{\text{buy}})^2}$ | Number of Feature Purchases |
+| **Peak Casino Risk ($N_{\max,\text{buy}}$)** | $\dfrac{Z_{\text{one}}^2 \cdot \widetilde{DX}_{\text{buy}}(m)}{4(1 - RTP_{\text{buy}})^2}$ | Number of Feature Purchases |
+| **Peak Casino Bankroll** | $\dfrac{Z_{\text{one}}^2 \cdot DX_{\text{bonus}}(m)}{4\big(C_{\text{buy}}(m) - E[W_{\text{bonus}}(m)]\big)}$ | Base bets |
