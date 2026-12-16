@@ -3,7 +3,7 @@
 
 [Home](Home)  
 
-### Mathematical Model
+### Mathematical Models
 
 [Single-Reel Set with Recursive Free Spins](single-reel-recursive)  
 [Single-Reel Set with Recursive Free Spins, Bonus Mini-Games](single-reel-recursive-bon)  
@@ -13,6 +13,18 @@
 [Bonus Buy (Feature Buy) Pricing](bonus-buy)  
 [PAR Sheet Statistical Metrics](parsheet-metrics)  
 [Higher-Order Moments, Skewness, Kurtosis](skewness-kurtosis)  
+
+### Non-standard Models
+
+[AGT / Egypt](agt-egypt)  
+[AGT / Sun City](agt-sun-city)  
+[Novomatic / Chicago](novomatic-chicago)  
+[Novomatic / Fairy Queen](novomatic-fairy-queen)  
+
+### Bonus Mini-Games Models
+
+[Aztec Gold (Megajack) Bonus](aztec-pyramid)  
+[Diamond Dogs Bonus](diamond-dogs)  
 
 ### HTTP API Reference
 

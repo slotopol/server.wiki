@@ -216,8 +216,8 @@ $$n_{\text{crit}} = \begin{cases} \dfrac{1}{t_{\min}^2}, & \text{if at least one
 
 1. **Case 1 — $A > 0$ (Upward-opening parabola in $t$):**
 
-* *Upper tail ($z > 0, \gamma_1 > 0 \implies B > 0$):* No positive roots exist; the upper tail is monotonic for all $n \ge 1$.
-* *Lower tail ($z < 0, \gamma_1 > 0 \implies B < 0$):* If $B^2 - 4A > 0$, two positive roots $0 < t_{\min} < t_{\max}$ exist, yielding $n_{\text{crit}} = \frac{1}{t_{\min}^2}$ and a secondary inner root $n_2 = \frac{1}{t_{\max}^2} < n_{\text{crit}}$. The region $0 < n < n_2$ is excluded because the asymptotic series does not converge at single-spin scales; the valid operating domain is strictly $n \in (n_{\text{crit}}, +\infty)$.
+* *Upper tail ($`z > 0, \gamma_1 > 0 \implies B > 0`$):* No positive roots exist; the upper tail is monotonic for all $n \ge 1$.
+* *Lower tail ($`z < 0, \gamma_1 > 0 \implies B < 0`$):* If $B^2 - 4A > 0$, two positive roots $0 < t_{\min} < t_{\max}$ exist, yielding $n_{\text{crit}} = \frac{1}{t_{\min}^2}$ and a secondary inner root $n_2 = \frac{1}{t_{\max}^2} < n_{\text{crit}}$. The region $0 < n < n_2$ is excluded because the asymptotic series does not converge at single-spin scales; the valid operating domain is strictly $n \in (n_{\text{crit}}, +\infty)$.
 
 2. **Case 2 — $A < 0$ (Downward-opening parabola in $t$, low-kurtosis / capped games):**
 
@@ -237,7 +237,7 @@ Occurs when $DX$ is very small (e.g., $DX \le 2$) alongside an extreme rare-jack
 
 ### D. Production Implementation Guardrails
 
-1. **Combined Horizon Floor:** Enforce $n > \max\left(100, \;\; n_{\text{crit}}(z, \gamma_1, \gamma_2)\right)$ for both $z = +Z_{\text{one}}$ (casino bankroll / $CI_{\text{CF}}$) and $z = -Z_{\text{one}}$ (player bankroll).
+1. **Combined Horizon Floor:** Enforce $`n > \max\left(100, \;\; n_{\text{crit}}(z, \gamma_1, \gamma_2)\right)`$ for both $z = +Z_{\text{one}}$ (casino bankroll / $CI_{\text{CF}}$) and $z = -Z_{\text{one}}$ (player bankroll).
 2. **Fallback Hierarchy:** If $\frac{dw_p(n)}{dz_p} \le 0$ at a target horizon $n$, fall back to the first-order skewness-only adjustment ($c_2 = 0$, provided $1 + \frac{z}{3\sqrt{n}}\gamma_1 > 0$) or the baseline CLT quantile $z_p$.
 
 ---

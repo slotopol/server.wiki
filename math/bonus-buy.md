@@ -46,7 +46,7 @@ Because the triggering spin payout $W_{\text{trig}}$ and the bonus session payou
 
 $$DX_{\text{bonus}}(m) = \text{Var}(W_{\text{trig}}) + m^2 \cdot DX_{Y,\text{fg}}$$
 
-*(If the Bonus Buy deterministically awards a fixed trigger payout, then $\text{Var}(W_{\text{trig}}) = 0$ and $DX_{\text{bonus}}(m) = m^2 \cdot DX_{Y,\text{fg}}$.)*
+> If the Bonus Buy deterministically awards a fixed trigger payout, then $\text{Var}(W_{\text{trig}}) = 0$ and $DX_{\text{bonus}}(m) = m^2 \cdot DX_{Y,\text{fg}}$.
 
 ### A. Buy-Cost Normalized Payouts
 
@@ -60,7 +60,7 @@ $$\widetilde{\mu}_{\text{buy}}(m) = \frac{\mu_{\text{trig}} + m \cdot \mu_{Y,\te
 
 $$\widetilde{DX}_{\text{buy}}(m) = \frac{\text{Var}(W_{\text{trig}}) + m^2 \cdot DX_{Y,\text{fg}}}{\big(C_{\text{buy}}(m)\big)^2}, \qquad \widetilde{\sigma}_{\text{buy}}(m) = \sqrt{\widetilde{DX}_{\text{buy}}(m)}$$
 
-* When $\mu_{\text{trig}} = 0$ and $\text{Var}(W_{\text{trig}}) = 0$, the factor $m^2$ cancels out completely in $\widetilde{DX}_{\text{buy}}(m)$, leaving normalized variance, Volatility Index ($\widetilde{VI}_{\text{buy}}$), peak risk horizon ($N_{\max,\text{buy}}$), and convergence interval ($CI_{\text{buy}}$) invariant to $m$, while base-bet bankroll requirements scale linearly with $m$.
+* When $\mu_{\text{trig}} = 0$ and $\text{Var}(W_{\text{trig}}) = 0$, the factor $m^2$ cancels out completely in $`\widetilde{DX}_{\text{buy}}(m)`$, leaving normalized variance, Volatility Index ($`\widetilde{VI}_{\text{buy}}`$), peak risk horizon ($`N_{\max,\text{buy}}`$), and convergence interval ($CI_{\text{buy}}$) invariant to $m$, while base-bet bankroll requirements scale linearly with $m$.
 
 ### B. Volatility Index, Convergence, and Bankroll Formulas
 
@@ -110,7 +110,7 @@ $$\gamma_{1,\text{bonus}}(m) = \frac{m^3 \mu_3(Y_{\text{fg}})}{\big(m \sigma(Y_{
 | --- | --- | --- |
 | **Fair Feature Buy Price** | $C_{\text{buy}}(m) = \dfrac{\mu_{\text{trig}} + m \cdot \mu_{Y,\text{fg}}}{RTP_{\text{buy}}}$ | Base bets; scales $\approx m\times$ (exact $m\times$ if $\mu_{\text{trig}} = 0$) |
 | **Raw Bonus Variance** | $DX_{\text{bonus}}(m) = \text{Var}(W_{\text{trig}}) + m^2 \cdot DX_{Y,\text{fg}}$ | Squared base bets |
-| **Normalized Buy Variance** | $\widetilde{DX}_{\text{buy}}(m) = \dfrac{DX_{\text{bonus}}(m)}{C_{\text{buy}}(m)^2}$ | Squared Feature Buy units |
-| **Buy Convergence ($CI_{\text{buy}}$)** | $\dfrac{Z_{\text{one}}^2 \cdot \widetilde{DX}_{\text{buy}}(m)}{(1 - RTP_{\text{buy}})^2}$ | Number of Feature Purchases |
-| **Peak Casino Risk ($N_{\max,\text{buy}}$)** | $\dfrac{Z_{\text{one}}^2 \cdot \widetilde{DX}_{\text{buy}}(m)}{4(1 - RTP_{\text{buy}})^2}$ | Number of Feature Purchases |
+| **Normalized Buy Variance** | $`\widetilde{DX}_{\text{buy}}(m) = \dfrac{DX_{\text{bonus}}(m)}{C_{\text{buy}}(m)^2}`$ | Squared Feature Buy units |
+| **Buy Convergence ($CI_{\text{buy}}$)** | $`\dfrac{Z_{\text{one}}^2 \cdot \widetilde{DX}_{\text{buy}}(m)}{(1 - RTP_{\text{buy}})^2}`$ | Number of Feature Purchases |
+| **Peak Casino Risk ($N_{\max,\text{buy}}$)** | $`\dfrac{Z_{\text{one}}^2 \cdot \widetilde{DX}_{\text{buy}}(m)}{4(1 - RTP_{\text{buy}})^2}`$ | Number of Feature Purchases |
 | **Peak Casino Bankroll** | $\dfrac{Z_{\text{one}}^2 \cdot DX_{\text{bonus}}(m)}{4\big(C_{\text{buy}}(m) - E[W_{\text{bonus}}(m)]\big)}$ | Base bets |

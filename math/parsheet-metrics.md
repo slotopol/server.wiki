@@ -46,7 +46,7 @@ The **Volatility Index ($VI$)** quantifies the single-spin standard deviation sc
 
 $$VI = Z \cdot \sigma = Z \cdot \sqrt{DX}$$
 
-*(Note: Expressed in base bet multiples; multiply by $100\%$ when reporting $EV$ and $VI$ as percentages.)*
+> Note: Expressed in base bet multiples; multiply by $100\%$ when reporting $EV$ and $VI$ as percentages.
 
 ---
 
@@ -104,7 +104,7 @@ Solving for $CI_{\text{one}}$ yields:
 
 $$CI_{\text{one}} = \left( \frac{Z_{\text{one}} \cdot \sigma}{1 - EV} \right)^2 = \frac{Z_{\text{one}}^2 \cdot DX}{(1 - EV)^2}$$
 
-*(Note: Under the one-sided quantile convention, $CI_{\text{one}} = 4 \cdot N_{\max}$. At $N = CI_{\text{one}}$, expected house profit equals the adverse one-sided variance swing, so $BR_{\text{casino}}(CI_{\text{one}}) = 0$ and the player bankroll formula $BR_{\text{player}}(CI_{\text{one}}) = \frac{2 \cdot Z_{\text{one}}^2 \cdot DX}{1 - EV}$ maintains exact quantile parity.)*
+> Note: Under the one-sided quantile convention, $CI_{\text{one}} = 4 \cdot N_{\max}$. At $N = CI_{\text{one}}$, expected house profit equals the adverse one-sided variance swing, so $BR_{\text{casino}}(CI_{\text{one}}) = 0$ and the player bankroll formula $BR_{\text{player}}(CI_{\text{one}}) = \frac{2 \cdot Z_{\text{one}}^2 \cdot DX}{1 - EV}$ maintains exact quantile parity.
 
 ### B. Symmetric Two-Sided Convention ($CI_{\text{two}}$)
 
